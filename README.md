@@ -25,7 +25,7 @@ npm run dev
 
 Open http://localhost:3000 and choose **Explore the demo as John**. No accounts, database or API keys needed.
 
-Requires Node 20.9+.
+Requires Node 22+.
 
 ### A two-minute tour
 
@@ -226,11 +226,19 @@ A database becomes necessary the moment there are **two real people**:
 
 ### Adding a real backend
 
-1. Create the tables above (e.g. in Supabase/Postgres) with row-level security: members can read public member columns and write only their own rows.
-2. Implement `JumpInRepository` (`src/lib/data/repository.ts`) against it, e.g. `SupabaseRepository`.
-3. Change the one line in `src/lib/data/index.ts`.
-4. Replace `memberDirectory.ts` with a query on `member_private`.
-5. Add presence (Supabase Realtime channels) and have `/api/invites/respond` record the answer so the sender's dialog can update.
+The initial Supabase schema and row-level security policies are in
+`supabase/migrations/`. They define the shared member, availability, safety,
+connection, invite, membership, token, and push-subscription tables. In
+particular, private email and provider-token tables have no client-facing
+policies, invite responses go through a checked database function, and
+profiles/availability respect hidden profiles and two-way blocks.
+
+The app still uses `LocalRepository` in demo mode. After creating a Supabase
+project, copy its project URL and publishable/anon key to `.env.local` as
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Do not expose
+the `service_role` key. The remaining backend work is to connect Supabase Auth,
+implement `JumpInRepository` (`src/lib/data/repository.ts`), then switch
+`src/lib/data/index.ts` only after the real flows and RLS are verified.
 
 No component needs to change.
 
